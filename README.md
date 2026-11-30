@@ -13,23 +13,23 @@ Analisis biner asli ada di [`ANALYSIS.md`](ANALYSIS.md).
 |---|---|
 | `Windows/` | Source C# WinForms + csproj + manifest + ikon |
 | `Linux/` | Source C# console + csproj |
-| `dist/` | Binary rilis, checksum, dan skrip reassembly |
+| `dist/` | Binary rilis utuh (Windows + Linux) dan checksum |
 
 ## Binary rilis
 
-File Windows exe berukuran ~145 MB, jadi dipecah menjadi dua bagian agar masuk batas ukuran file GitHub:
+Kedua binary tersedia sebagai **satu file utuh** di `dist/` (dikompresi saat publish agar masuk batas ukuran GitHub):
 
 ```bash
-cd dist
-bash reassemble.sh
+chmod +x dist/MDMFixToolClone.exe dist/MDMFixToolLinux
+cd dist && sha256sum -c SHA256SUMS
 ```
 
-Hasil: `dist/MDMFixToolClone.exe` (PE32 GUI i386, SHA-256 `5a046fe5d371693fc138b2036791a289a8bd506c9af33d8656060d9d2a0c6f90`).
+- `dist/MDMFixToolClone.exe` — PE32 GUI i386, SHA-256 `b13312a77ea0d9448698e46e133e9c3f3b10898c10939e21286a43ab5a6d6411`
+- `dist/MDMFixToolLinux` — ELF x86-64, SHA-256 `da9088856374155dfcec53138ba9f4410c6617cd7832c0ead590a2e329296adf`
 
-Binary Linux sudah utuh:
+Contoh menjalankan versi Linux:
 
 ```bash
-chmod +x dist/MDMFixToolLinux
 ./dist/MDMFixToolLinux scan
 ./dist/MDMFixToolLinux test
 ./dist/MDMFixToolLinux license
@@ -43,7 +43,8 @@ Windows (butuh Windows SDK targeting; bisa di-build di Linux dengan `EnableWindo
 export PATH="$HOME/.local/dotnet:$PATH"
 cd Windows
 dotnet publish -c Release -r win-x86 --self-contained true \
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+  -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true \
+  -p:IncludeNativeLibrariesForSelfExtract=true \
   -o ../publish/windows
 ```
 
@@ -75,5 +76,5 @@ dotnet publish -c Release -r linux-x64 --self-contained true \
 
 | Artefak | Hasil |
 |---|---|
-| Windows exe | PE32 GUI i386, 8 sections, hash terverifikasi |
+| Windows exe | PE32 GUI i386, 8 sections, single file 64 MB, hash terverifikasi |
 | Linux binary | ELF x86-64 PIE, dijalankan di host — `scan`, `license`, `test` berhasil |
